@@ -1,0 +1,9 @@
+aws_region       = "ap-south-1"
+vpc_id           = "vpc-REPLACE"
+subnet_id        = "subnet-REPLACE"
+ami_id           = "ami-REPLACE_WITH_AMAZON_LINUX_2023"
+key_name         = "YOUR_EXISTING_KEY_PAIR"
+private_key_path = "C:/Users/YOUR_USER/.ssh/your-key.pem"
+ssh_username     = "ec2-user"
+my_ip_cidr       = "YOUR_PUBLIC_IP/32"
+run_every_apply  = false
