@@ -1,0 +1,12 @@
+```mermaid
+flowchart TD
+ U[User / Browser] -->|HTTPS website| DNS[DNS / Route 53]
+ DNS --> W[Public Web ALB]
+ W --> FE[Frontend EC2 / Web Tier]
+ FE -->|HTML CSS JS| B[Browser renders UI]
+ B -->|HTTPS API request| API[Backend ALB / API endpoint]
+ API --> BE[Backend EC2 / App Tier]
+ BE -->|DB driver + private DB port| RDS[(Amazon RDS)]
+ RDS -->|Query result| BE
+ BE -->|HTTP JSON response| B
+```
