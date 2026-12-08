@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -28,15 +29,15 @@ pipeline {
 
         stage('Terraform Init') {
             steps {
-                dir('terraform') {
-                    sh 'terraform init'
+                dir('Jenkins-Terraform-EC2-Project/terraform') {
+                    sh 'terraform init -input=false -upgrade'
                 }
             }
         }
 
         stage('Format and Validate') {
             steps {
-                dir('terraform') {
+                dir('Jenkins-Terraform-EC2-Project/terraform') {
                     sh 'terraform fmt -check'
                     sh 'terraform validate'
                 }
@@ -47,22 +48,20 @@ pipeline {
             steps {
                 dir('Jenkins-Terraform-EC2-Project/terraform') {
                     sh 'terraform plan -input=false -out=tfplan'
-                    stash name: 'reviewed-plan', includes: 'terraform/tfplan'
                 }
             }
         }
 
         stage('Approval') {
             steps {
-                input message: 'Review the Jenkins Terraform Plan output. Approve creating the EC2 instance?',
+                input message: 'Review Terraform Plan. Approve creating EC2?',
                       ok: 'Approve'
             }
         }
 
         stage('Terraform Apply') {
             steps {
-                unstash 'reviewed-plan'
-                dir('terraform') {
+                dir('Jenkins-Terraform-EC2-Project/terraform') {
                     sh 'terraform apply -input=false -auto-approve tfplan'
                 }
             }
@@ -71,7 +70,7 @@ pipeline {
 
     post {
         always {
-            echo 'Pipeline finished. Review console output and Terraform state/backend.'
+            echo 'Pipeline finished. Review console output and Terraform state.'
         }
     }
 }
