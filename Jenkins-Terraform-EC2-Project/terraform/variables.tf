@@ -1,11 +1,14 @@
+
 variable "aws_region" {
   description = "AWS region where the AMI and EC2 will be created"
   type        = string
+  default     = "ap-southeast-2"
 }
 
 variable "ami_id" {
-  description = "Valid Amazon Linux AMI ID for aws_region"
+  description = "Amazon Linux 2023 AMI ID for Sydney region"
   type        = string
+  default     = "ami-0447ae07d2969fb2e"
 }
 
 variable "instance_type" {
@@ -17,7 +20,7 @@ variable "instance_type" {
 variable "instance_name" {
   description = "Name tag for the EC2 instance"
   type        = string
-  default     = "jenkins-terraform-demo"
+  default     = "Jenkins Work"
 }
 
 variable "environment" {

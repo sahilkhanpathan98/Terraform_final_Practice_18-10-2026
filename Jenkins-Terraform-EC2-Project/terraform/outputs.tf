@@ -1,14 +1,15 @@
+
 output "instance_id" {
   description = "Created EC2 instance ID"
-  value       = aws_instance.jenkins_created_ec2.id
+  value       = aws_instance.jenkins_demo.id
 }
 
-output "instance_public_ip" {
-  description = "Public IP assigned to the EC2 instance"
-  value       = aws_instance.jenkins_created_ec2.public_ip
+output "public_ip" {
+  description = "Public IP address of created EC2"
+  value       = aws_instance.jenkins_demo.public_ip
 }
 
-output "instance_public_dns" {
-  description = "Public DNS assigned to the EC2 instance"
-  value       = aws_instance.jenkins_created_ec2.public_dns
+output "public_dns" {
+  description = "Public DNS of created EC2"
+  value       = aws_instance.jenkins_demo.public_dns
 }
