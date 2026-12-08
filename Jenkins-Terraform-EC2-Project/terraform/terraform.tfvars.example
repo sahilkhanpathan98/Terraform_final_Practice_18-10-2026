@@ -1,0 +1,5 @@
+aws_region    = "ap-southeast-2"
+ami_id        = "ami-REPLACE_WITH_VALID_REGION_AMI"
+instance_type = "t3.micro"
+instance_name = "jenkins-terraform-demo"
+environment   = "practice"

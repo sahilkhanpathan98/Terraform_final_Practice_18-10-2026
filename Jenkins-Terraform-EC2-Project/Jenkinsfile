@@ -1,0 +1,77 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        TF_IN_AUTOMATION = 'true'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Check tools and AWS identity') {
+            steps {
+                sh '''
+                    terraform version
+                    aws sts get-caller-identity
+                '''
+            }
+        }
+
+        stage('Terraform Init') {
+            steps {
+                dir('terraform') {
+                    sh 'terraform init'
+                }
+            }
+        }
+
+        stage('Format and Validate') {
+            steps {
+                dir('terraform') {
+                    sh 'terraform fmt -check'
+                    sh 'terraform validate'
+                }
+            }
+        }
+
+        stage('Terraform Plan') {
+            steps {
+                dir('terraform') {
+                    sh 'terraform plan -input=false -out=tfplan'
+                    stash name: 'reviewed-plan', includes: 'terraform/tfplan'
+                }
+            }
+        }
+
+        stage('Approval') {
+            steps {
+                input message: 'Review the Jenkins Terraform Plan output. Approve creating the EC2 instance?',
+                      ok: 'Approve'
+            }
+        }
+
+        stage('Terraform Apply') {
+            steps {
+                unstash 'reviewed-plan'
+                dir('terraform') {
+                    sh 'terraform apply -input=false -auto-approve tfplan'
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Pipeline finished. Review console output and Terraform state/backend.'
+        }
+    }
+}
