@@ -1,0 +1,21 @@
+# Terraform generated files
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/terraform.tfstate
+**/terraform.tfstate.backup
+**/crash.log
+**/crash.*.log
+**/tfplan
+**/terraform.plan
+
+# Terraform variable files can contain secrets; keep local overrides out of Git
+**/*.auto.tfvars
+**/*.auto.tfvars.json
+# Keep the example/practice terraform.tfvars tracked only if it contains no secrets.
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

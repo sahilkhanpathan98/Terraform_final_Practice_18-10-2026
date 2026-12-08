@@ -1,0 +1,14 @@
+# Terraform cache, state, plans, and crash logs
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfstate
+terraform.tfstate.backup
+crash.log
+crash.*.log
+tfplan
+terraform.plan
+
+# Local secret-bearing variable overrides
+*.auto.tfvars
+*.auto.tfvars.json
