@@ -45,7 +45,7 @@ pipeline {
 
         stage('Terraform Plan') {
             steps {
-                dir('terraform') {
+                dir('Jenkins-Terraform-EC2-Project/terraform') {
                     sh 'terraform plan -input=false -out=tfplan'
                     stash name: 'reviewed-plan', includes: 'terraform/tfplan'
                 }
