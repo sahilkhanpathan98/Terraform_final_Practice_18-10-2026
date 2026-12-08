@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -31,7 +32,7 @@ pipeline {
 
         stage('Terraform Init') {
             steps {
-                dir('terraform') {
+                dir('Jenkins-Terraform-EC2-Project/terraform') {
                     sh 'terraform init -input=false'
                 }
             }
@@ -39,7 +40,7 @@ pipeline {
 
         stage('Format and Validate') {
             steps {
-                dir('terraform') {
+                dir('Jenkins-Terraform-EC2-Project/terraform') {
                     sh 'terraform fmt -check'
                     sh 'terraform validate'
                 }
@@ -48,7 +49,7 @@ pipeline {
 
         stage('Terraform Plan') {
             steps {
-                dir('terraform') {
+                dir('Jenkins-Terraform-EC2-Project/terraform') {
                     sh 'terraform plan -input=false -out=tfplan'
                 }
             }
@@ -63,7 +64,7 @@ pipeline {
 
         stage('Terraform Apply') {
             steps {
-                dir('terraform') {
+                dir('Jenkins-Terraform-EC2-Project/terraform') {
                     sh 'terraform apply -input=false tfplan'
                 }
             }
