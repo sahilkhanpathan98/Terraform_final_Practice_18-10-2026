@@ -1,0 +1,15 @@
+pipeline {
+    agent {
+        label 'terraform'
+    }
+
+    stages {
+        stage('Verify Agent') {
+            steps {
+                sh 'hostname'
+                sh 'whoami'
+                sh 'java -version'
+            }
+        }
+    }
+}
