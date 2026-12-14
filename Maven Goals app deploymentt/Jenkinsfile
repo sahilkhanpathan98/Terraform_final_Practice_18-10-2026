@@ -1,0 +1,41 @@
+// Example Jenkins pipeline for a Linux agent with Java 17 and Maven installed.
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                // Checks out the source code from the Jenkins job's configured SCM.
+                checkout scm
+            }
+        }
+
+        stage('Build, Test and Package') {
+            steps {
+                // Runs clean, then Maven's default lifecycle through package:
+                // validate -> compile -> test -> package.
+                sh 'mvn clean package'
+            }
+        }
+
+        stage('Archive Build Artifact') {
+            steps {
+                // The JAR is the artifact. This step stores a copy with this Jenkins build.
+                // It does NOT deploy or start the application on an EC2/server.
+                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+            }
+        }
+
+        // OPTIONAL: Add a separate deployment stage only after configuring a real
+        // deployment target, credentials, network access and release procedure.
+        // Example deployment may copy the JAR to an application server and restart
+        // the service. Do not uncomment without adapting it to your environment.
+        //
+        // stage('Deploy Application') {
+        //     steps {
+        //         sh 'scp target/devops-maven-build-lab-1.0.0.jar user@SERVER:/opt/myapp/app.jar'
+        //         sh 'ssh user@SERVER "sudo systemctl restart myapp"'
+        //     }
+        // }
+    }
+}

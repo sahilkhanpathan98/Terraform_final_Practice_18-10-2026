@@ -1,0 +1,9 @@
+# Maven-generated output. Maven recreates this folder during a build.
+target/
+
+# IDE and operating-system files
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
