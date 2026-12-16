@@ -1,0 +1,75 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+
+    triggers {
+        // Jenkins checks GitHub automatically; no manual Build Now after each push.
+        pollSCM('H/2 * * * *')
+    }
+
+    environment {
+        APP_CONTEXT = 'day78-79'
+        TOMCAT_URL = 'http://44.211.37.10:8080'
+        SONAR_PROJECT_KEY = 'day78-79-java-webapp'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build, Test and WAR') {
+            steps {
+                sh 'mvn -B clean verify'
+                archiveArtifacts artifacts: 'target/*.war', fingerprint: true
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('sonar') {
+                    sh 'mvn -B sonar:sonar -Dsonar.projectKey=$SONAR_PROJECT_KEY'
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('Deploy to Tomcat') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'tomcat',
+                    usernameVariable: 'TOMCAT_USER',
+                    passwordVariable: 'TOMCAT_PASS'
+                )]) {
+                    sh '''
+                        set +x
+                        curl --fail --silent --show-error                           --user "$TOMCAT_USER:$TOMCAT_PASS"                           --upload-file target/day78-79-sonar-tomcat.war                           "$TOMCAT_URL/manager/text/deploy?path=/$APP_CONTEXT&update=true"
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Quality Gate PASSED and application deployment completed.'
+        }
+        failure {
+            echo 'Pipeline failed. If Quality Gate failed, deployment was skipped.'
+        }
+    }
+}
