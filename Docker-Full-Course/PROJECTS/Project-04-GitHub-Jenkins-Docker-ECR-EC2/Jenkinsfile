@@ -1,0 +1,50 @@
+pipeline {
+    agent any
+
+    environment {
+        // Set these in Jenkins or replace with securely managed configuration.
+        AWS_REGION = 'ap-south-1'
+        ECR_REPOSITORY = 'replace-with-ecr-repository'
+        IMAGE_TAG = "${env.GIT_COMMIT}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh '''
+                    python3 -m venv .venv
+                    . .venv/bin/activate
+                    pip install -r requirements.txt
+                    python -m compileall -q app.py
+                '''
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'docker build -t ${ECR_REPOSITORY}:${IMAGE_TAG} .'
+            }
+        }
+
+        stage('Scan') {
+            steps {
+                sh 'trivy image --severity HIGH,CRITICAL ${ECR_REPOSITORY}:${IMAGE_TAG}'
+            }
+        }
+
+        // Add secure ECR login/push and deployment steps using your Jenkins
+        // agent's IAM role or Jenkins Credentials. Do not hardcode access keys.
+    }
+
+    post {
+        always {
+            echo 'Pipeline finished. Check stage results and deployment verification.'
+        }
+    }
+}
